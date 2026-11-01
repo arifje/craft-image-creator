@@ -116,26 +116,30 @@ function attachButton(context, openModal) {
 		return;
 	}
 
-	let controls = container.querySelector(':scope > .craft-image-creator-field-actions');
+	let controls = container.querySelector('.craft-image-creator-field-actions');
 	const existingButton = controls?.querySelector(':scope > .craft-image-creator-field-button');
 	const input = assetInput(container);
 	if (input?.settings?.allowAdd === false) {
 		existingButton?.remove();
 		return;
 	}
-	if (existingButton) {
-		return;
-	}
-
 	if (!controls) {
 		// Craft hides its native upload/add controls at the relation limit. Our
 		// single-relation replacement action must remain available there.
 		controls = document.createElement('div');
 		controls.className = 'craft-image-creator-field-actions';
-		container.appendChild(controls);
 	}
-	const button = createButton(context, container, openModal);
-	controls.appendChild(button);
+	const toolbar = container.querySelector(':scope > .flex');
+	const destination = toolbar && !fieldCapacity(input).full
+		? toolbar
+		: container;
+	// Keep our action after other plugins' buttons, including late additions.
+	if (controls.parentElement !== destination || controls.nextElementSibling) {
+		destination.appendChild(controls);
+	}
+	if (!existingButton) {
+		controls.appendChild(createButton(context, container, openModal));
+	}
 }
 
 function scan(openModal) {
@@ -239,6 +243,7 @@ export function installFieldActions(openModal) {
 		observer = new MutationObserver(() => scheduleScan(openModal));
 		observer.observe(document.body, {childList: true, subtree: true});
 		document.addEventListener('click', () => scheduleScan(openModal), true);
+		document.addEventListener('change', () => scheduleScan(openModal), true);
 		window.addEventListener('hashchange', () => scheduleScan(openModal));
 	};
 

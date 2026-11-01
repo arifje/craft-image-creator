@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace arifje\craftimagecreator;
 
-use arifje\craftimagecreator\models\Settings;
 use arifje\craftimagecreator\mcp\ImageTools;
+use arifje\craftimagecreator\models\Settings;
 use arifje\craftimagecreator\services\AssetCreator;
 use arifje\craftimagecreator\services\ContextFields;
 use arifje\craftimagecreator\services\GeneratedResults;

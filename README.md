@@ -210,7 +210,7 @@ composer install
 npm install
 ```
 
-The control-panel build requires Node.js 20.19 or later.
+The control-panel build requires Node.js 20.19 or later. PHP development checks require PHP 8.3 or later and GitHub access to the private `arifje/craft-mcp-tools` repository. It is a development-only dependency used to check the optional MCP integration against its real APIs; installed sites still require PHP 8.2 and do not need MCP Tools.
 
 Build the control-panel bundle:
 
@@ -226,6 +226,7 @@ php tests/static-contract.php
 php tests/provider-errors.php
 php tests/model-catalog.php
 php tests/asset-save.php
+php tests/mcp-tools.php
 vendor/bin/phpstan analyse
 vendor/bin/ecs check
 npm run check
@@ -247,3 +248,5 @@ The compiled control-panel assets are part of the Composer package. Run the prod
 ## License
 
 Image Creator is released under the [MIT License](LICENSE).
+
+The Create with AI button follows the other Assets toolbar actions and wraps naturally on narrow fields. When the field is full, its replacement action remains available below the native controls. Run `tests/browser/field-toolbar.html` in a browser to check alignment, late-added plugin actions, relation-limit transitions, and narrow layouts.

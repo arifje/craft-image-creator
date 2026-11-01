@@ -1,5 +1,13 @@
 # Release Notes
 
+## 2.1.1 - 2026-11-01
+
+- Places Create with AI after the other Assets toolbar actions, including Browse stock, with natural wrapping on narrow fields.
+- Preserves the separate replacement action when the relation limit hides Craft’s native controls, and restores inline placement when an asset is removed.
+
+- Fixes MCP integration type errors, checks for required cache storage before queueing, and validates optional MCP APIs using development dependencies.
+- Adds offline MCP cache and attribute regressions alongside the toolbar browser regression.
+
 ## 2.1.0 - 2026-10-25
 
 - Adds MCP tools when Craft MCP Tools is installed, so an AI agent can do what Create with AI does: `ai_image_options` lists providers, ratios, context fields and destinations, `ai_image_generate` queues an image from an entry's context, and `ai_image_result` saves the finished image as an asset.

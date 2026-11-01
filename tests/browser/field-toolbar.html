@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Assets toolbar regression</title>
+<link rel="stylesheet" href="../../resources/css/image-creator.css">
+<style>
+.flex {display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.hidden {display:none!important}
+button {height:34px;padding:0 12px;white-space:nowrap}
+.field {width:1000px}
+</style>
+<pre id="result">RUNNING</pre>
+<div class="field">
+  <div class="elementselect">
+    <div class="flex"><button>Add</button><button>Upload files</button><button>Create Card</button><button id="stock">Browse stock</button></div>
+  </div>
+  <span class="craft-image-creator-context" data-element-id="1"></span>
+</div>
+<script type="module">
+import {installFieldActions} from '../../resources/js/field-actions.js';
+const container = document.querySelector('.elementselect');
+const toolbar = container.querySelector('.flex');
+const input = {settings:{allowAdd:true,limit:1},$elements:{length:0},canAddMoreElements(){return this.$elements.length === 0;}};
+window.Craft = {t:(_category,text)=>text};
+window.jQuery = () => ({data:()=>input});
+const wait = () => new Promise(resolve=>setTimeout(resolve,150));
+const check = (condition,message) => {if(!condition)throw new Error(message);};
+installFieldActions(()=>{});
+try {
+  await wait();
+  const button = container.querySelector('.craft-image-creator-field-button');
+  const actions = button.parentElement;
+  check(actions.parentElement === toolbar, 'AI action must share the native toolbar');
+  check(button.getBoundingClientRect().top === document.getElementById('stock').getBoundingClientRect().top, 'Buttons must align on a wide field');
+  const late = document.createElement('button');late.textContent='Late plugin action';toolbar.appendChild(late);
+  await wait();
+  check(toolbar.lastElementChild === actions, 'AI action must follow late plugin buttons');
+  input.$elements.length=1;toolbar.classList.add('hidden');container.dispatchEvent(new Event('change',{bubbles:true}));
+  await wait();
+  check(actions.parentElement === container && button.getBoundingClientRect().height > 0, 'Replacement must remain visible at the relation limit');
+  input.$elements.length=0;toolbar.classList.remove('hidden');container.dispatchEvent(new Event('change',{bubbles:true}));
+  await wait();
+  check(actions.parentElement === toolbar, 'Removing the asset must restore inline placement');
+  document.querySelector('.field').style.width='300px';
+  check(button.getBoundingClientRect().right <= container.getBoundingClientRect().right, 'Narrow fields must wrap without overflowing');
+  check(container.querySelectorAll('.craft-image-creator-field-button').length===1, 'Rescans must not duplicate the action');
+  document.getElementById('result').textContent='PASS: inline alignment, late plugin actions, full-field replacement, removal, narrow wrapping, and no duplicates.';
+} catch(error) {document.getElementById('result').textContent='FAIL: '+error.message;}
+</script>

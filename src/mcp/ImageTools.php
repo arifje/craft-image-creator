@@ -20,6 +20,7 @@ use Mcp\Capability\Attribute\Schema;
 use Mcp\Exception\ToolCallException;
 use Mcp\Schema\ToolAnnotations;
 use Throwable;
+use yii\caching\CacheInterface;
 
 /**
  * MCP tools for the "Create with AI" button, through the same services the
@@ -39,6 +40,7 @@ final class ImageTools
 {
     private const TARGET_CACHE_TTL = 3600;
 
+    /** @return array<string, mixed> */
     #[McpTool(
         name: 'ai_image_options',
         title: 'AI image options',
@@ -77,6 +79,10 @@ final class ImageTools
         ];
     }
 
+    /**
+     * @param array<array-key, mixed>|null $context
+     * @return array<string, mixed>
+     */
     #[McpTool(
         name: 'ai_image_generate',
         title: 'Generate an AI image',
@@ -102,6 +108,7 @@ final class ImageTools
     ): array {
         $plugin = Plugin::getInstance();
         $user = $this->user();
+        $cache = $this->cache();
         if (($field === null) !== ($entryId === null)) {
             throw new ToolCallException('Pass entryId and field together, or neither to save into the standalone volume.');
         }
@@ -146,7 +153,7 @@ final class ImageTools
             $extraContext,
             $target,
         ));
-        Craft::$app->getCache()->set($this->targetKey((int)$user->id, $token), $target, self::TARGET_CACHE_TTL);
+        $cache->set($this->targetKey((int)$user->id, $token), $target, self::TARGET_CACHE_TTL);
 
         return [
             'token' => $token,
@@ -156,6 +163,7 @@ final class ImageTools
         ];
     }
 
+    /** @return array<string, mixed> */
     #[McpTool(
         name: 'ai_image_result',
         title: 'Get an AI image',
@@ -174,7 +182,7 @@ final class ImageTools
         $plugin = Plugin::getInstance();
         $user = $this->user();
         $userId = (int)$user->id;
-        $cache = Craft::$app->getCache();
+        $cache = $this->cache();
         $targetKey = $this->targetKey($userId, $token);
 
         if ($discard) {
@@ -202,6 +210,17 @@ final class ImageTools
         $cache->delete($targetKey);
 
         return ['token' => $token, 'status' => 'saved'] + $this->assetResult($asset);
+    }
+
+    /** Returns the cache required to retain an MCP generation destination. */
+    private function cache(): CacheInterface
+    {
+        $cache = Craft::$app->getCache();
+        if ($cache === null) {
+            throw new ToolCallException('Craft cache storage is required for image generation.');
+        }
+
+        return $cache;
     }
 
     private function user(): User
@@ -252,6 +271,10 @@ final class ImageTools
     /**
      * Run a service call, handing its refusal to the agent as a tool error
      * with the same message the control panel shows.
+     *
+     * @template T
+     * @param callable(): T $call
+     * @return T
      */
     private function run(callable $call): mixed
     {

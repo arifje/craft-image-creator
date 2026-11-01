@@ -16,7 +16,11 @@ $root = '/tmp/image-creator-audit-20261020';
 if (getenv('IC_AUDIT_SITE') !== $root . '/site') {
     throw new RuntimeException('Set IC_AUDIT_SITE to the isolated image creator audit site.');
 }
-require $root . '/site/bootstrap.php';
+$bootstrap = realpath($root . '/site/bootstrap.php');
+if ($bootstrap === false) {
+    throw new RuntimeException('The isolated audit site bootstrap is missing.');
+}
+require $bootstrap;
 $app = require CRAFT_VENDOR_PATH . '/craftcms/cms/bootstrap/console.php';
 if ($app->getDb()->createCommand('SELECT DATABASE()')->queryScalar() !== 'image_creator_audit_20261020') {
     throw new RuntimeException('Wrong audit database.');

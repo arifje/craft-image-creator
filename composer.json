@@ -2,7 +2,7 @@
     "name": "arifje/craft-image-creator",
     "description": "Create AI-generated Craft CMS Assets from the control panel or Assets fields.",
     "type": "craft-plugin",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "license": "MIT",
     "keywords": [
         "craft",
@@ -21,6 +21,7 @@
         "guzzlehttp/guzzle": "^7.4"
     },
     "require-dev": {
+        "arifje/craft-mcp-tools": "^1.2",
         "craftcms/ecs": "dev-main",
         "craftcms/phpstan": "dev-main",
         "phpstan/phpstan": "^2.1"
@@ -46,7 +47,8 @@
             "@php tests/static-contract.php",
             "@php tests/provider-errors.php",
             "@php tests/model-catalog.php",
-            "@php tests/asset-save.php"
+            "@php tests/asset-save.php",
+            "@php tests/mcp-tools.php"
         ],
         "check": [
             "@phpstan",
@@ -60,5 +62,11 @@
             "craftcms/plugin-installer": true,
             "yiisoft/yii2-composer": true
         }
-    }
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/arifje/craft-mcp-tools.git"
+        }
+    ]
 }
