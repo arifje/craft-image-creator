@@ -30,7 +30,7 @@ $read = static function(string $path) use (&$failures): string {
 $composerJson = json_decode($read($root . '/composer.json'), true);
 $assert(is_array($composerJson), 'composer.json must contain valid JSON.');
 if (is_array($composerJson)) {
-    $assert(($composerJson['version'] ?? null) === '2.1.1', 'Composer package version must be 2.1.1.');
+    $assert(($composerJson['version'] ?? null) === '2.1.2', 'Composer package version must be 2.1.2.');
     $assert(
         ($composerJson['extra']['handle'] ?? null) === 'craft-image-creator',
         'The Craft plugin handle must remain craft-image-creator.'
@@ -44,14 +44,14 @@ if (is_array($composerJson)) {
 $packageJson = json_decode($read($root . '/package.json'), true);
 $packageLock = json_decode($read($root . '/package-lock.json'), true);
 $assert(
-    is_array($packageJson) && ($packageJson['version'] ?? null) === '2.1.1',
-    'JavaScript package version must be 2.1.1.'
+    is_array($packageJson) && ($packageJson['version'] ?? null) === '2.1.2',
+    'JavaScript package version must be 2.1.2.'
 );
 $assert(
     is_array($packageLock) &&
-    ($packageLock['version'] ?? null) === '2.1.1' &&
-    ($packageLock['packages']['']['version'] ?? null) === '2.1.1',
-    'JavaScript lockfile versions must be 2.1.1.'
+    ($packageLock['version'] ?? null) === '2.1.2' &&
+    ($packageLock['packages']['']['version'] ?? null) === '2.1.2',
+    'JavaScript lockfile versions must be 2.1.2.'
 );
 
 $generatorSource = $read($root . '/src/services/ImageGenerator.php');

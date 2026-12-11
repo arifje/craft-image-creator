@@ -1,5 +1,10 @@
 # Release Notes
 
+## 2.1.2 - 2026-12-11
+
+- Keeps Add to field and Save Asset disabled until the generated preview has loaded successfully, including after regeneration or reset.
+- Preserves insertion retries for an already saved asset without creating duplicates. Adds an offline toolbar-to-preview regression covering permission guards, preview failure and successful loading.
+
 ## 2.1.1 - 2026-11-01
 
 - Places Create with AI after the other Assets toolbar actions, including Browse stock, with natural wrapping on narrow fields.

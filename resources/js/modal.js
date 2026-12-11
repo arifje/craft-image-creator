@@ -50,6 +50,7 @@ export class ImageCreatorModal {
 			? blankContextFields(contextFields)
 			: readContextFields(context.context, contextFields);
 		this.result = null;
+		this.previewReady = false;
 		this.savedAsset = null;
 		this.pendingToken = null;
 		this.generationSequence = 0;
@@ -270,8 +271,16 @@ export class ImageCreatorModal {
 			alt: translate('Generated image'),
 		});
 		this.previewImage.hidden = true;
+		this.previewImage.addEventListener('load', () => {
+			if (this.result && !this.destroyed) {
+				this.previewReady = true;
+				this.refreshControls();
+			}
+		});
 		this.previewImage.addEventListener('error', () => {
 			if (this.result && !this.destroyed) {
+				this.previewReady = false;
+				this.refreshControls();
 				this.setError(translate('The generated preview could not be loaded. Generate the image again.'));
 			}
 		});
@@ -379,6 +388,7 @@ export class ImageCreatorModal {
 			const oldToken = this.result?.token;
 			this.pendingToken = null;
 			this.result = result;
+			this.previewReady = false;
 			this.savedAsset = null;
 			this.previewImage.src = result.previewUrl;
 			this.previewImage.hidden = false;
@@ -477,7 +487,7 @@ export class ImageCreatorModal {
 	}
 
 	async addToField() {
-		if (this.busy || (!this.result && !this.savedAsset)) {
+		if (this.busy || (!this.savedAsset && (!this.result || !this.previewReady))) {
 			return;
 		}
 
@@ -532,6 +542,7 @@ export class ImageCreatorModal {
 		}
 		this.pendingToken = null;
 		this.result = null;
+		this.previewReady = false;
 		this.savedAsset = null;
 		this.previewImage.removeAttribute('src');
 		this.previewImage.hidden = true;
@@ -611,7 +622,7 @@ export class ImageCreatorModal {
 		this.extraInput.disabled = disabled;
 		this.filenameInput.disabled = disabled;
 		this.generateButton.disabled = disabled || !this.providerSelect.value;
-		this.addButton.disabled = disabled || (!this.result && !this.savedAsset);
+		this.addButton.disabled = disabled || (!this.savedAsset && (!this.result || !this.previewReady));
 		this.resetButton.disabled = this.busy === 'saving';
 		this.closeButton.disabled = this.busy === 'saving';
 		this.footerCloseButton.disabled = this.busy === 'saving';

@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Toolbar to preview regression (offline provider)</title>
+<pre id="result">RUNNING</pre>
+<div class="field"><div class="elementselect"><div class="flex"><button>Add</button></div></div><span class="craft-image-creator-context" data-element-id="1" data-site-id="1" data-field-uid="fixture"></span></div>
+<script type="module">
+import {installFieldActions} from '../../resources/js/field-actions.js';
+import {ImageCreatorModal} from '../../resources/js/modal.js';
+const input = {settings:{allowAdd:true,limit:1},$elements:{length:0}};
+const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=';
+let modal, generation=0, saves=0, insertions=0, errors=0;
+window.jQuery = () => ({data:()=>input});
+window.Craft = {
+  t:(_category,text)=>text,
+  cp:{displayError:()=>errors++,displayNotice:()=>{}},
+  sendActionRequest:async (method,route,{data})=>{
+    if(method!=='POST')throw new Error('Unexpected request method');
+    if(route==='fixture/generate')return {data:{generation:{token:String(++generation)}}};
+    if(route==='fixture/status')return {data:{generation:{token:data.token,status:'complete'},result:{token:data.token,previewUrl:generation===1?'data:image/png;base64,invalid':png}}};
+    if(route==='fixture/save'){saves++;return {data:{asset:{id:123}}};}
+    if(route==='fixture/cancel')return {data:{}};
+    throw new Error('No external requests are permitted');
+  }
+};
+const config = {providers:[{value:'fixture',label:'Fixture'}],ratios:[{value:'1:1',label:'Square'}],contextFields:[],routes:{generate:'fixture/generate',status:'fixture/status',save:'fixture/save',cancel:'fixture/cancel'}};
+const check=(condition,message)=>{if(!condition)throw new Error(message);};
+const wait=()=>new Promise(resolve=>setTimeout(resolve,150));
+installFieldActions(context=>{modal=new ImageCreatorModal(context,config,async()=>{if(++insertions===1)throw new Error('Fixture insertion retry');});});
+try {
+  await wait();
+  const button=document.querySelector('.craft-image-creator-field-button');
+  input.settings.allowAdd=false;button.click();
+  check(!modal && errors===1,'Toolbar must retain the allowAdd guard');
+  input.settings.allowAdd=true;input.settings.allowRemove=false;input.$elements.length=1;button.click();
+  check(!modal && errors===2,'Toolbar must retain the replacement permission guard');
+  input.settings.allowRemove=true;input.$elements.length=0;button.click();
+  check(modal && modal.addButton.disabled,'Toolbar opens a modal with saving disabled');
+  await modal.generate();
+  await wait();
+  check(!modal.error.hidden && modal.addButton.disabled,'Failed preview must not enable saving');
+  await modal.addToField();check(saves===0,'Direct save handler must also wait for a usable preview');
+  await modal.generate();
+  check(modal.addButton.disabled,'A new result must wait for its image load');
+  await wait();
+  check(modal.previewImage.naturalWidth===1 && !modal.addButton.disabled,'Loaded preview permits saving');
+  await modal.addToField();
+  check(saves===1 && modal.savedAsset && !modal.addButton.disabled,'Saved asset insertion can be retried');
+  await modal.addToField();
+  check(saves===1 && insertions===2 && modal.destroyed,'Retry must not save a duplicate asset');
+  button.click();modal.reset();
+  check(modal.addButton.disabled && !modal.previewReady,'Reset clears preview readiness');
+  modal.close();
+  document.getElementById('result').textContent='PASS: toolbar permission guard, offline generation/status/preview, load failure, successful load, save retry and reset.';
+} catch(error){document.getElementById('result').textContent='FAIL: '+error.message;modal?.close();}
+</script>

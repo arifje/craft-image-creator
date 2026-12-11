@@ -250,3 +250,5 @@ The compiled control-panel assets are part of the Composer package. Run the prod
 Image Creator is released under the [MIT License](LICENSE).
 
 The Create with AI button follows the other Assets toolbar actions and wraps naturally on narrow fields. When the field is full, its replacement action remains available below the native controls. Run `tests/browser/field-toolbar.html` in a browser to check alignment, late-added plugin actions, relation-limit transitions, and narrow layouts.
+
+The save action waits for the generated preview to load successfully. A failed preview cannot be saved blindly; regenerate it first. An already saved asset can still be retried if insertion into the field fails. Open `tests/browser/preview-ready.html` for the offline toolbar-to-preview regression with stubbed generation responses and permission guards.
